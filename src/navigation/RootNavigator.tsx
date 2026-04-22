@@ -43,6 +43,12 @@ const RootNavigator = () => {
     })();
   }, []);
 
+  const logout = async () => {
+    await AsyncStorage.removeItem('authToken');
+    await AsyncStorage.removeItem('userEmail');
+    setToken(null);
+  };
+
   if (loading) {
     return (
       <View style={styles.container}>
@@ -52,7 +58,7 @@ const RootNavigator = () => {
   }
 
   return (
-    <AuthContext.Provider value={{ token, setToken }}>
+    <AuthContext.Provider value={{ token, setToken, logout }}>
       <NavigationContainer theme={scheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack.Navigator>
           {token ? (

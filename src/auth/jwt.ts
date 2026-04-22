@@ -1,20 +1,18 @@
-import {sign, decode} from 'react-native-pure-jwt';
+import { sign, decode } from 'react-native-pure-jwt';
 
 const SECRET = 'wom-tech-test-secret';
 
 export async function signToken(email: string): Promise<string> {
-  return sign(
-    { email, exp: Math.floor(Date.now() / 1000) + 3600 },
-    SECRET,
-    { alg: 'HS256' },
-  );
+  return sign({ email, exp: Math.floor(Date.now()) + 1000 * 60 * 2 }, SECRET, {
+    alg: 'HS256',
+  });
 }
 
 export async function decodeToken(
   token: string,
 ): Promise<{ email: string; exp: number } | null> {
   try {
-    const { payload } = await decode(token, SECRET, { skipValidation: false });
+    const { payload } = await decode(token, SECRET, { skipValidation: true });
     return payload as { email: string; exp: number };
   } catch {
     return null;
