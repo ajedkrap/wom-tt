@@ -1,97 +1,66 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# WOM Tech Test — React Native
 
-# Getting Started
+Mobile app built with bare React Native (CLI, not Expo) for the WOM Finance frontend technical test.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **Login** with email + password validation
+- **JWT** auth (HS256, 1-hour expiry) signed client-side, stored in AsyncStorage
+- Auto-logout on token expiry, enforced via axios request interceptor
+- **Home** — product list from [DummyJSON](https://dummyjson.com), pull-to-refresh, loading/error/empty states
+- **Detail** — full product info, reuses the same list-item component at the top
+- Light + dark mode (follows system)
+- Reusable components, axios client with interceptors, typed `SessionExpiredError`
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Tech
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- React Native 0.85.2 (bare workflow — `@react-native-community/cli`, no Expo)
+- React Navigation 7 (native stack)
+- Axios
+- AsyncStorage
+- TypeScript
+- `react-native-pure-jwt` for HS256 signing
 
-```sh
-# Using npm
-npm start
+## Run
 
-# OR using Yarn
-yarn start
-```
+```bash
+npm install
+cd ios && pod install && cd ..    # iOS only
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
 npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# or
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Test account
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+The JWT is generated client-side, so any valid email + password (≥ 6 chars) signs you in. For the reviewer:
 
-## Step 3: Modify your app
+- **Email:** `test@wom.com`
+- **Password:** `Test1234`
 
-Now that you have successfully run the app, let's make changes!
+Any other credentials return an "Invalid email or password" error. Defined in [src/auth/credentials.ts](src/auth/credentials.ts).
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## APK
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+Release APK download: [Google Drive Link](https://drive.google.com/drive/folders/1j2XW9XizXJeVXRXoVzToDqXSKoal-Red?usp=drive_link)
 
-## Congratulations! :tada:
+## Project structure
 
-You've successfully run and modified your React Native App. :partying_face:
+```
+src/
+  api/           axios client + product endpoints + typed errors
+  auth/          jwt sign/decode + AuthContext
+  components/    ListItem, LoadingView, ErrorView, EmptyState
+  screens/       Login, Home, Detail
+  navigation/    RootNavigator (auth stack ↔ app stack)
+  theme/         useTheme hook (light/dark)
+  utils/         validators
+```
 
-### Now what?
+## Notes
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Token expiry is enforced in [src/api/client.ts](src/api/client.ts) via a request interceptor that throws `SessionExpiredError`. Screens catch it and call `logout()` from `AuthContext`.
+- JWT decoding is done manually — `react-native-pure-jwt`'s `decode` round-trips `exp` through native `Date` objects with sub-second precision loss.
+- `ListItem` is memoized and receives a stable `onPressId` callback so `FlatList` re-renders only changed rows.
