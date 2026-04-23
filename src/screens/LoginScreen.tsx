@@ -11,6 +11,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthContext } from '../auth/AuthContext';
 import { signToken } from '../auth/jwt';
+import { TEST_ACCOUNT } from '../auth/credentials';
 import { isEmail, isPassword } from '../utils/validators';
 import { useTheme } from '../theme/useTheme';
 
@@ -46,9 +47,16 @@ const LoginScreen = () => {
 
   const onSubmit = async () => {
     setError(null);
+
     if (!isEmail(email)) return setError('Invalid email');
+
     if (!isPassword(password))
       return setError('Password must be at least 6 characters');
+
+    if (email !== TEST_ACCOUNT.email || password !== TEST_ACCOUNT.password) {
+      return setError('Invalid email or password');
+    }
+  
 
     try {
       setLoading(true);
